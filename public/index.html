@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
         rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap"
     />
     <link rel="stylesheet" href="/vendor/drawably/style.css" />
     <link rel="stylesheet" href="/css/output.css" />
@@ -24,26 +24,46 @@
                     <p class="brand-sub">API Testing Studio</p>
                 </div>
             </div>
-            <span id="serverBadge" class="server-badge">Server Ready</span>
+            <div class="topbar-right">
+                <div class="presets-bar" aria-label="Quick test presets">
+                    <span class="presets-label">Try:</span>
+                    <button type="button" class="preset-chip" data-preset="get">GET Posts</button>
+                    <button type="button" class="preset-chip" data-preset="post">POST Create</button>
+                    <button type="button" class="preset-chip" data-preset="put">PUT Update</button>
+                    <button type="button" class="preset-chip" data-preset="patch">PATCH Title</button>
+                    <button type="button" class="preset-chip" data-preset="delete">DELETE</button>
+                </div>
+                <span id="serverBadge" class="server-badge">
+                    <span class="status-dot"></span>Server Ready
+                </span>
+            </div>
         </header>
 
         <!-- Main Layout -->
         <div class="layout">
             <!-- Sidebar: History -->
-            <aside id="historyCard" class="sidebar">
+            <aside id="historyCard" class="sidebar surface-card">
                 <div class="history-head">
-                    <span class="eyebrow">History</span>
+                    <div class="section-title">
+                        <span class="eyebrow">History</span>
+                        <span id="historyCount" class="count-pill">0</span>
+                    </div>
                     <button id="clearHistoryBtn" type="button" class="mini-btn">Clear</button>
                 </div>
+                <hr id="historyDivider" class="sketch-divider" />
                 <div id="historyList">
-                    <p class="empty-note">No requests yet</p>
+                    <p class="empty-note">No requests yet.<br />Send a request or pick a preset above.</p>
                 </div>
             </aside>
 
             <!-- Workspace -->
             <main class="workspace">
                 <!-- Request Bar -->
-                <section id="requestCard" class="request-bar">
+                <section id="requestCard" class="request-bar surface-card">
+                    <div class="section-bar">
+                        <span class="eyebrow">1. Request Endpoint</span>
+                        <span id="urlPreview" class="url-hint">Ready to send</span>
+                    </div>
                     <form id="requestForm">
                         <div id="methodWrap" class="method-wrap">
                             <select id="methodSelect" aria-label="HTTP method">
@@ -58,26 +78,39 @@
                             <input
                                 id="urlInput"
                                 type="text"
-                                placeholder="https://jsonplaceholder.typicode.com/todos/1"
+                                placeholder="https://jsonplaceholder.typicode.com/posts"
                                 value="https://jsonplaceholder.typicode.com/todos/1"
                                 required
                             />
                         </div>
-                        <button id="sendBtn" type="submit" class="send-btn">Send</button>
+                        <button id="sendBtn" type="submit" class="send-btn">Send &rarr;</button>
                     </form>
                 </section>
 
                 <!-- Request Configuration -->
-                <section id="configCard" class="config-card">
-                    <div id="reqTabs" class="tab-row">
-                        <button type="button" data-req-tab="params" class="tab-btn">Params</button>
-                        <button type="button" data-req-tab="headers" class="tab-btn">Headers</button>
-                        <button type="button" data-req-tab="body" class="tab-btn">Body (JSON)</button>
+                <section id="configCard" class="config-card surface-card">
+                    <div class="config-head">
+                        <div id="reqTabs" class="tab-row">
+                            <button type="button" data-req-tab="tab-params" class="tab-btn">
+                                Params <span id="paramsCount" class="tab-count">0</span>
+                            </button>
+                            <button type="button" data-req-tab="tab-headers" class="tab-btn">
+                                Headers <span id="headersCount" class="tab-count">1</span>
+                            </button>
+                            <button type="button" data-req-tab="tab-body" class="tab-btn">
+                                Body (JSON)
+                            </button>
+                        </div>
+                        <span class="eyebrow section-tag">2. Configure</span>
                     </div>
                     <hr id="configDivider" class="sketch-divider" />
 
                     <!-- Params Panel -->
                     <div id="tab-params" class="req-panel">
+                        <div class="panel-head">
+                            <span class="hint">Query parameters appended to the URL (e.g. <code>?userId=1</code>)</span>
+                            <button id="addParamBtn" type="button" class="mini-btn">+ Add Param</button>
+                        </div>
                         <table class="kv-table">
                             <thead>
                                 <tr>
@@ -92,6 +125,10 @@
 
                     <!-- Headers Panel -->
                     <div id="tab-headers" class="req-panel hidden">
+                        <div class="panel-head">
+                            <span class="hint">HTTP request headers (e.g. <code>Content-Type</code>, <code>Authorization</code>)</span>
+                            <button id="addHeaderBtn" type="button" class="mini-btn">+ Add Header</button>
+                        </div>
                         <table class="kv-table">
                             <thead>
                                 <tr>
@@ -107,43 +144,50 @@
                     <!-- Body Panel -->
                     <div id="tab-body" class="req-panel hidden">
                         <div class="panel-head">
-                            <span class="hint">Raw JSON payload</span>
+                            <span class="hint">Raw JSON payload for <code>POST</code>, <code>PUT</code>, and <code>PATCH</code> requests</span>
                             <button id="formatJsonBtn" type="button" class="mini-btn">Format JSON</button>
                         </div>
                         <div id="bodyField" class="field body-field">
                             <textarea
                                 id="bodyInput"
                                 rows="5"
-                                placeholder='{"key": "value"}'
+                                placeholder='{"title": "Hello Payload", "userId": 1}'
                             ></textarea>
                         </div>
                     </div>
                 </section>
 
                 <!-- Response Panel -->
-                <section id="responseCard" class="response-card">
+                <section id="responseCard" class="response-card surface-card">
                     <div class="response-head">
                         <div id="resTabs" class="tab-row">
                             <button type="button" data-res-tab="res-body" class="tab-btn">Response Body</button>
-                            <button type="button" data-res-tab="res-headers" class="tab-btn">Response Headers</button>
+                            <button type="button" data-res-tab="res-headers" class="tab-btn">
+                                Response Headers <span id="resHeadersCount" class="tab-count">0</span>
+                            </button>
                         </div>
-                        <div id="responseMeta" class="response-meta hidden">
-                            <span id="statusBadge"></span>
-                            <span class="meta-item">Time: <strong id="timeValue"></strong></span>
-                            <span class="meta-item">Size: <strong id="sizeValue"></strong></span>
+                        <div class="response-actions">
+                            <div id="responseMeta" class="response-meta hidden">
+                                <span id="statusBadge"></span>
+                                <span class="meta-pill">Time <strong id="timeValue"></strong></span>
+                                <span class="meta-pill">Size <strong id="sizeValue"></strong></span>
+                            </div>
+                            <button id="copyResBtn" type="button" class="mini-btn hidden">Copy</button>
                         </div>
                     </div>
-                    <hr class="sketch-divider" />
+                    <hr id="responseDivider" class="sketch-divider" />
 
                     <div id="res-body" class="res-panel">
-                        <pre id="responseBody">Send a request to see the response here...</pre>
+                        <div id="responseBox" class="response-box">
+                            <pre id="responseBody" class="response-empty">Click "Send" or choose a preset above to inspect the live API response here.</pre>
+                        </div>
                     </div>
 
                     <div id="res-headers" class="res-panel hidden">
                         <table class="kv-table res-headers-table">
                             <thead>
                                 <tr>
-                                    <th>Header</th>
+                                    <th class="key-col">Header</th>
                                     <th>Value</th>
                                 </tr>
                             </thead>

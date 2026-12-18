@@ -15,12 +15,20 @@ const methodWrap = document.getElementById("methodWrap");
 const methodSelect = document.getElementById("methodSelect");
 const urlField = document.getElementById("urlField");
 const urlInput = document.getElementById("urlInput");
+const urlPreview = document.getElementById("urlPreview");
 const sendBtn = document.getElementById("sendBtn");
 const paramsRows = document.getElementById("paramsRows");
 const headersRows = document.getElementById("headersRows");
+const addParamBtn = document.getElementById("addParamBtn");
+const addHeaderBtn = document.getElementById("addHeaderBtn");
+const paramsCount = document.getElementById("paramsCount");
+const headersCount = document.getElementById("headersCount");
+const resHeadersCount = document.getElementById("resHeadersCount");
+const historyCount = document.getElementById("historyCount");
 const bodyField = document.getElementById("bodyField");
 const bodyInput = document.getElementById("bodyInput");
 const formatJsonBtn = document.getElementById("formatJsonBtn");
+const copyResBtn = document.getElementById("copyResBtn");
 
 const responseMeta = document.getElementById("responseMeta");
 const statusBadge = document.getElementById("statusBadge");
@@ -32,66 +40,101 @@ const historyList = document.getElementById("historyList");
 const clearHistoryBtn = document.getElementById("clearHistoryBtn");
 
 const HISTORY_KEY = "payload_history_v1";
+let lastRawResponse = "";
 
 // Method colors: GET green, POST orange, PUT blue, PATCH purple, DELETE red
 const METHOD_COLORS = {
-    GET: "#188a42",
+    GET: "#15803d",
     POST: "#c2410c",
     PUT: "#1d4ed8",
     PATCH: "#7c3aed",
-    DELETE: "#d12724",
+    DELETE: "#dc2626",
+};
+const METHOD_TINTS = {
+    GET: "#dcfce7",
+    POST: "#ffedd5",
+    PUT: "#dbeafe",
+    PATCH: "#f3e8ff",
+    DELETE: "#fee2e2",
 };
 const INK = "#292524";
 
 // Apply Drawably to static elements
 drawablyBadge(document.getElementById("brandMark"), {
     seed: 11,
-    variant: "scribble",
+    variant: "solid",
     stroke: "#c2410c",
-    fill: "#c2410c",
+    fill: "#ea580c",
     width: 2,
 });
 drawablyUnderline(document.getElementById("brandName"), {
     seed: 21,
-    stroke: "#c2410c",
-    width: 2,
+    stroke: "#ea580c",
+    width: 2.5,
 });
 drawablyBadge(document.getElementById("serverBadge"), {
     seed: 31,
-    stroke: "#188a42",
+    stroke: "#15803d",
     width: 1.5,
 });
-drawablyCard(document.getElementById("historyCard"), { seed: 41, roughness: 0.9 });
-drawablyButton(clearHistoryBtn, { seed: 51, stroke: INK, roughness: 1.1 });
+drawablyCard(document.getElementById("historyCard"), { seed: 41, roughness: 0.85 });
+drawablyDivider(document.getElementById("historyDivider"), { seed: 45 });
+drawablyButton(clearHistoryBtn, { seed: 51, stroke: INK, roughness: 1.0 });
 drawablySelect(methodWrap, { seed: 61, stroke: METHOD_COLORS.GET });
 drawablyInput(urlField, { seed: 71, stroke: INK });
 const sendSketch = drawablyButton(sendBtn, {
     seed: 81,
     variant: "solid",
     stroke: "#c2410c",
-    fill: "#c2410c",
+    fill: "#ea580c",
     paper: "#fff7ed",
 });
-drawablyCard(document.getElementById("requestCard"), { seed: 91 });
-drawablyCard(document.getElementById("configCard"), { seed: 101 });
+drawablyCard(document.getElementById("requestCard"), { seed: 91, roughness: 0.85 });
+drawablyCard(document.getElementById("configCard"), { seed: 101, roughness: 0.85 });
 drawablyDivider(document.getElementById("configDivider"), { seed: 111 });
+drawablyButton(addParamBtn, { seed: 115, stroke: "#2724d1", roughness: 1.0 });
+drawablyButton(addHeaderBtn, { seed: 117, stroke: "#2724d1", roughness: 1.0 });
 drawablyTextarea(bodyField, { seed: 121, stroke: INK });
-drawablyButton(formatJsonBtn, { seed: 131, stroke: INK, roughness: 1.1 });
-drawablyCard(document.getElementById("responseCard"), { seed: 141 });
+drawablyButton(formatJsonBtn, { seed: 131, stroke: INK, roughness: 1.0 });
+drawablyButton(copyResBtn, { seed: 135, stroke: INK, roughness: 1.0 });
+drawablyCard(document.getElementById("responseCard"), { seed: 141, roughness: 0.85 });
+drawablyDivider(document.getElementById("responseDivider"), { seed: 145 });
 const statusSketch = drawablyBadge(statusBadge, {
     seed: 151,
-    stroke: "#188a42",
+    stroke: "#15803d",
     width: 1.5,
 });
 
 // Method color helper
 function updateMethodColor() {
-    const color = METHOD_COLORS[methodSelect.value] || INK;
+    const method = methodSelect.value;
+    const color = METHOD_COLORS[method] || INK;
     methodWrap.style.setProperty("--drawably-stroke", color);
     methodWrap.style.color = color;
+    methodWrap.style.backgroundColor = METHOD_TINTS[method] || "#faf6ec";
 }
 methodSelect.addEventListener("change", updateMethodColor);
 updateMethodColor();
+
+// Live URL + counts updater
+function updateCountsAndPreview() {
+    const params = collectKeyValues(paramsRows);
+    const headers = collectKeyValues(headersRows);
+    const pCount = Object.keys(params).length;
+    const hCount = Object.keys(headers).length;
+
+    paramsCount.textContent = String(pCount);
+    headersCount.textContent = String(hCount);
+
+    const baseUrl = urlInput.value.trim();
+    if (!baseUrl) {
+        urlPreview.textContent = "Enter a URL to test";
+        return;
+    }
+    const qs = new URLSearchParams(params).toString();
+    urlPreview.textContent = qs ? `${baseUrl}${baseUrl.includes("?") ? "&" : "?"}${qs}` : baseUrl;
+}
+urlInput.addEventListener("input", updateCountsAndPreview);
 
 // Key-value table row builder
 function createKeyValueRow(container, key = "", value = "") {
@@ -117,13 +160,14 @@ function createKeyValueRow(container, key = "", value = "") {
     const sketches = [
         drawablyInput(fieldWraps[0], { stroke: INK }),
         drawablyInput(fieldWraps[1], { stroke: INK }),
-        drawablyButton(removeBtn, { stroke: "#8a8178", roughness: 1.2 }),
+        drawablyButton(removeBtn, { stroke: "#8a8178", roughness: 1.1 }),
     ];
 
     removeBtn.addEventListener("click", () => {
         sketches.forEach((s) => s.destroy());
         row.remove();
         if (!container.querySelector("tr")) createKeyValueRow(container);
+        updateCountsAndPreview();
     });
 
     const inputs = [keyInput, valueInput];
@@ -133,9 +177,17 @@ function createKeyValueRow(container, key = "", value = "") {
             if (isLast && (inputs[0].value.trim() || inputs[1].value.trim())) {
                 createKeyValueRow(container);
             }
+            updateCountsAndPreview();
         });
     });
     container.appendChild(row);
+    updateCountsAndPreview();
+}
+
+function clearAndPopulateRows(container, entries = []) {
+    container.innerHTML = "";
+    entries.forEach(([k, v]) => createKeyValueRow(container, k, v));
+    createKeyValueRow(container);
 }
 
 function collectKeyValues(container) {
@@ -148,6 +200,9 @@ function collectKeyValues(container) {
     return result;
 }
 
+addParamBtn.addEventListener("click", () => createKeyValueRow(paramsRows));
+addHeaderBtn.addEventListener("click", () => createKeyValueRow(headersRows));
+
 // Initialize default rows
 createKeyValueRow(paramsRows);
 createKeyValueRow(headersRows, "Content-Type", "application/json");
@@ -158,17 +213,92 @@ function setupTabs(tabRowId, panelSelector, dataKey) {
     const tabRow = document.getElementById(tabRowId);
     const buttons = [...tabRow.children];
     const sketch = drawablyTabs(tabRow, { stroke: "#2724d1" });
+
+    function activate(index) {
+        const btn = buttons[index];
+        if (!btn) return;
+        sketch.setActive(index);
+        document.querySelectorAll(panelSelector).forEach((p) => p.classList.add("hidden"));
+        const target = document.getElementById(btn.dataset[dataKey]);
+        if (target) target.classList.remove("hidden");
+    }
+
     buttons.forEach((btn, index) => {
-        btn.addEventListener("click", () => {
-            sketch.setActive(index);
-            document.querySelectorAll(panelSelector).forEach((p) => p.classList.add("hidden"));
-            document.getElementById(btn.dataset[dataKey]).classList.remove("hidden");
-        });
+        btn.addEventListener("click", () => activate(index));
     });
+
+    return { activate };
 }
 
-setupTabs("reqTabs", ".req-panel", "reqTab");
+const reqTabsApi = setupTabs("reqTabs", ".req-panel", "reqTab");
 setupTabs("resTabs", ".res-panel", "resTab");
+
+// Quick Presets for JSONPlaceholder
+const PRESETS = {
+    get: {
+        method: "GET",
+        url: "https://jsonplaceholder.typicode.com/posts",
+        params: [["userId", "1"]],
+        headers: [["Accept", "application/json"]],
+        body: "",
+        tabIndex: 0,
+    },
+    post: {
+        method: "POST",
+        url: "https://jsonplaceholder.typicode.com/posts",
+        params: [],
+        headers: [["Content-Type", "application/json"]],
+        body: JSON.stringify(
+            { title: "Hello Payload", body: "Testing POST request", userId: 1 },
+            null,
+            2
+        ),
+        tabIndex: 2,
+    },
+    put: {
+        method: "PUT",
+        url: "https://jsonplaceholder.typicode.com/posts/1",
+        params: [],
+        headers: [["Content-Type", "application/json"]],
+        body: JSON.stringify(
+            { id: 1, title: "Updated Title", body: "Full replacement body", userId: 1 },
+            null,
+            2
+        ),
+        tabIndex: 2,
+    },
+    patch: {
+        method: "PATCH",
+        url: "https://jsonplaceholder.typicode.com/posts/1",
+        params: [],
+        headers: [["Content-Type", "application/json"]],
+        body: JSON.stringify({ title: "Patched Title Only" }, null, 2),
+        tabIndex: 2,
+    },
+    delete: {
+        method: "DELETE",
+        url: "https://jsonplaceholder.typicode.com/posts/1",
+        params: [],
+        headers: [],
+        body: "",
+        tabIndex: 0,
+    },
+};
+
+document.querySelectorAll(".preset-chip").forEach((chip) => {
+    chip.addEventListener("click", () => {
+        const preset = PRESETS[chip.dataset.preset];
+        if (!preset) return;
+        methodSelect.value = preset.method;
+        urlInput.value = preset.url;
+        bodyInput.value = preset.body;
+        clearAndPopulateRows(paramsRows, preset.params);
+        clearAndPopulateRows(headersRows, preset.headers);
+        updateMethodColor();
+        reqTabsApi.activate(preset.tabIndex);
+        updateCountsAndPreview();
+    });
+});
 
 // Format JSON button
 formatJsonBtn.addEventListener("click", () => {
@@ -180,6 +310,44 @@ formatJsonBtn.addEventListener("click", () => {
         alert("Invalid JSON in request body.");
     }
 });
+
+// Copy Response button
+copyResBtn.addEventListener("click", async () => {
+    if (!lastRawResponse) return;
+    try {
+        await navigator.clipboard.writeText(lastRawResponse);
+        const orig = copyResBtn.textContent;
+        copyResBtn.textContent = "Copied!";
+        setTimeout(() => {
+            copyResBtn.textContent = orig;
+        }, 1200);
+    } catch {
+        alert("Unable to copy to clipboard.");
+    }
+});
+
+// JSON syntax highlighter
+function escapeHtml(str) {
+    return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function highlightJson(obj) {
+    const json = escapeHtml(JSON.stringify(obj, null, 2));
+    return json.replace(
+        /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
+        (match) => {
+            if (/^"/.test(match)) {
+                if (/:$/.test(match)) {
+                    return `<span class="json-key">${match}</span>`;
+                }
+                return `<span class="json-string">${match}</span>`;
+            }
+            if (/true|false/.test(match)) return `<span class="json-bool">${match}</span>`;
+            if (/null/.test(match)) return `<span class="json-null">${match}</span>`;
+            return `<span class="json-number">${match}</span>`;
+        }
+    );
+}
 
 // History helpers
 let historySketches = [];
@@ -205,8 +373,10 @@ function renderHistory() {
     historyList.innerHTML = "";
 
     const history = loadHistory();
+    historyCount.textContent = String(history.length);
+
     if (!history.length) {
-        historyList.innerHTML = `<p class="empty-note">No requests yet</p>`;
+        historyList.innerHTML = `<p class="empty-note">No requests yet.<br />Send a request or pick a preset above.</p>`;
         return;
     }
 
@@ -215,8 +385,9 @@ function renderHistory() {
         btn.type = "button";
         btn.className = "history-item";
         const color = METHOD_COLORS[item.method] || INK;
+        const tint = METHOD_TINTS[item.method] || "#f5f5f4";
         btn.innerHTML = `
-            <span class="method-tag" style="color:${color}">${item.method}</span>
+            <span class="method-tag" style="color:${color};background:${tint}">${item.method}</span>
             <span class="history-url"></span>
         `;
         btn.querySelector(".history-url").textContent = item.url;
@@ -224,9 +395,10 @@ function renderHistory() {
             methodSelect.value = item.method;
             urlInput.value = item.url;
             updateMethodColor();
+            updateCountsAndPreview();
         });
         historyList.appendChild(btn);
-        historySketches.push(drawablyButton(btn, { stroke: color, roughness: 0.9 }));
+        historySketches.push(drawablyButton(btn, { stroke: color, roughness: 0.85 }));
     });
 }
 
@@ -261,7 +433,9 @@ requestForm.addEventListener("submit", async (e) => {
 
     sendBtn.disabled = true;
     sendSketch.setState("loading");
-    responseBody.textContent = "Loading...";
+    responseBody.classList.add("response-empty");
+    responseBody.textContent = "Sending request...";
+    copyResBtn.classList.add("hidden");
 
     try {
         const res = await fetch("/api/proxy", {
@@ -274,34 +448,51 @@ requestForm.addEventListener("submit", async (e) => {
 
         if (!res.ok || payload.error) {
             responseMeta.classList.add("hidden");
-            responseBody.textContent = JSON.stringify(payload, null, 2);
+            responseBody.classList.remove("response-empty");
+            lastRawResponse = JSON.stringify(payload, null, 2);
+            responseBody.innerHTML = highlightJson(payload);
+            copyResBtn.classList.remove("hidden");
             return;
         }
 
         saveHistoryItem(method, url);
 
-        // Status badge color
+        // Status badge color + tint
         const status = payload.status;
-        let badgeColor = "#188a42";
-        if (status >= 400) badgeColor = "#d12724";
-        else if (status >= 300) badgeColor = "#b45309";
+        let badgeColor = "#15803d";
+        let badgeBg = "#dcfce7";
+        if (status >= 400) {
+            badgeColor = "#dc2626";
+            badgeBg = "#fee2e2";
+        } else if (status >= 300) {
+            badgeColor = "#b45309";
+            badgeBg = "#fef3c7";
+        }
 
         statusBadge.style.setProperty("--drawably-stroke", badgeColor);
         statusBadge.style.color = badgeColor;
+        statusBadge.style.backgroundColor = badgeBg;
         statusBadge.textContent = `${payload.status} ${payload.statusText || ""}`.trim();
         statusSketch.resketch();
         timeValue.textContent = `${payload.time} ms`;
         sizeValue.textContent = formatBytes(payload.size || 0);
         responseMeta.classList.remove("hidden");
 
-        responseBody.textContent =
-            typeof payload.data === "string"
-                ? payload.data
-                : JSON.stringify(payload.data, null, 2);
+        responseBody.classList.remove("response-empty");
+        if (typeof payload.data === "string") {
+            lastRawResponse = payload.data;
+            responseBody.textContent = payload.data;
+        } else {
+            lastRawResponse = JSON.stringify(payload.data, null, 2);
+            responseBody.innerHTML = highlightJson(payload.data);
+        }
+        copyResBtn.classList.remove("hidden");
 
         // Render response headers
+        const headerEntries = Object.entries(payload.headers || {});
+        resHeadersCount.textContent = String(headerEntries.length);
         responseHeadersBody.innerHTML = "";
-        Object.entries(payload.headers || {}).forEach(([k, v]) => {
+        headerEntries.forEach(([k, v]) => {
             const tr = document.createElement("tr");
             const keyCell = document.createElement("td");
             const valueCell = document.createElement("td");
@@ -312,6 +503,7 @@ requestForm.addEventListener("submit", async (e) => {
         });
     } catch (err) {
         responseMeta.classList.add("hidden");
+        responseBody.classList.remove("response-empty");
         responseBody.textContent = `Network error: ${err.message}`;
     } finally {
         sendBtn.disabled = false;
