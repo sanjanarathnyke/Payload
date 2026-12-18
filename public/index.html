@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Payload — API Testing Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap"
+    />
+    <link rel="stylesheet" href="/vendor/drawably/style.css" />
+    <link rel="stylesheet" href="/css/output.css" />
+</head>
+<body>
+    <div id="app">
+        <!-- Top Header -->
+        <header class="topbar">
+            <div class="brand">
+                <span id="brandMark" class="brand-mark">P</span>
+                <div>
+                    <h1 class="brand-name"><span id="brandName">Payload</span></h1>
+                    <p class="brand-sub">API Testing Studio</p>
+                </div>
+            </div>
+            <span id="serverBadge" class="server-badge">Server Ready</span>
+        </header>
+
+        <!-- Main Layout -->
+        <div class="layout">
+            <!-- Sidebar: History -->
+            <aside id="historyCard" class="sidebar">
+                <div class="history-head">
+                    <span class="eyebrow">History</span>
+                    <button id="clearHistoryBtn" type="button" class="mini-btn">Clear</button>
+                </div>
+                <div id="historyList">
+                    <p class="empty-note">No requests yet</p>
+                </div>
+            </aside>
+
+            <!-- Workspace -->
+            <main class="workspace">
+                <!-- Request Bar -->
+                <section id="requestCard" class="request-bar">
+                    <form id="requestForm">
+                        <div id="methodWrap" class="method-wrap">
+                            <select id="methodSelect" aria-label="HTTP method">
+                                <option value="GET">GET</option>
+                                <option value="POST">POST</option>
+                                <option value="PUT">PUT</option>
+                                <option value="PATCH">PATCH</option>
+                                <option value="DELETE">DELETE</option>
+                            </select>
+                        </div>
+                        <div id="urlField" class="field url-field">
+                            <input
+                                id="urlInput"
+                                type="text"
+                                placeholder="https://jsonplaceholder.typicode.com/todos/1"
+                                value="https://jsonplaceholder.typicode.com/todos/1"
+                                required
+                            />
+                        </div>
+                        <button id="sendBtn" type="submit" class="send-btn">Send</button>
+                    </form>
+                </section>
+
+                <!-- Request Configuration -->
+                <section id="configCard" class="config-card">
+                    <div id="reqTabs" class="tab-row">
+                        <button type="button" data-req-tab="params" class="tab-btn">Params</button>
+                        <button type="button" data-req-tab="headers" class="tab-btn">Headers</button>
+                        <button type="button" data-req-tab="body" class="tab-btn">Body (JSON)</button>
+                    </div>
+                    <hr id="configDivider" class="sketch-divider" />
+
+                    <!-- Params Panel -->
+                    <div id="tab-params" class="req-panel">
+                        <table class="kv-table">
+                            <thead>
+                                <tr>
+                                    <th class="key-col">Key</th>
+                                    <th>Value</th>
+                                    <th class="remove-col"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="paramsRows"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Headers Panel -->
+                    <div id="tab-headers" class="req-panel hidden">
+                        <table class="kv-table">
+                            <thead>
+                                <tr>
+                                    <th class="key-col">Key</th>
+                                    <th>Value</th>
+                                    <th class="remove-col"></th>
+                                </tr>
+                            </thead>
+                            <tbody id="headersRows"></tbody>
+                        </table>
+                    </div>
+
+                    <!-- Body Panel -->
+                    <div id="tab-body" class="req-panel hidden">
+                        <div class="panel-head">
+                            <span class="hint">Raw JSON payload</span>
+                            <button id="formatJsonBtn" type="button" class="mini-btn">Format JSON</button>
+                        </div>
+                        <div id="bodyField" class="field body-field">
+                            <textarea
+                                id="bodyInput"
+                                rows="5"
+                                placeholder='{"key": "value"}'
+                            ></textarea>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Response Panel -->
+                <section id="responseCard" class="response-card">
+                    <div class="response-head">
+                        <div id="resTabs" class="tab-row">
+                            <button type="button" data-res-tab="res-body" class="tab-btn">Response Body</button>
+                            <button type="button" data-res-tab="res-headers" class="tab-btn">Response Headers</button>
+                        </div>
+                        <div id="responseMeta" class="response-meta hidden">
+                            <span id="statusBadge"></span>
+                            <span class="meta-item">Time: <strong id="timeValue"></strong></span>
+                            <span class="meta-item">Size: <strong id="sizeValue"></strong></span>
+                        </div>
+                    </div>
+                    <hr class="sketch-divider" />
+
+                    <div id="res-body" class="res-panel">
+                        <pre id="responseBody">Send a request to see the response here...</pre>
+                    </div>
+
+                    <div id="res-headers" class="res-panel hidden">
+                        <table class="kv-table res-headers-table">
+                            <thead>
+                                <tr>
+                                    <th>Header</th>
+                                    <th>Value</th>
+                                </tr>
+                            </thead>
+                            <tbody id="responseHeadersBody"></tbody>
+                        </table>
+                    </div>
+                </section>
+            </main>
+        </div>
+    </div>
+
+    <script type="module" src="/app.js"></script>
+</body>
+</html>
