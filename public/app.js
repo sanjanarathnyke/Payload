@@ -28,7 +28,9 @@ const historyCount = document.getElementById("historyCount");
 const bodyField = document.getElementById("bodyField");
 const bodyInput = document.getElementById("bodyInput");
 const formatJsonBtn = document.getElementById("formatJsonBtn");
+const expandResBtn = document.getElementById("expandResBtn");
 const copyResBtn = document.getElementById("copyResBtn");
+const workspaceEl = document.querySelector(".workspace");
 
 const responseMeta = document.getElementById("responseMeta");
 const statusBadge = document.getElementById("statusBadge");
@@ -96,6 +98,7 @@ drawablyButton(addParamBtn, { seed: 115, stroke: "#2724d1", roughness: 1.0 });
 drawablyButton(addHeaderBtn, { seed: 117, stroke: "#2724d1", roughness: 1.0 });
 drawablyTextarea(bodyField, { seed: 121, stroke: INK });
 drawablyButton(formatJsonBtn, { seed: 131, stroke: INK, roughness: 1.0 });
+drawablyButton(expandResBtn, { seed: 133, stroke: INK, roughness: 1.0 });
 drawablyButton(copyResBtn, { seed: 135, stroke: INK, roughness: 1.0 });
 drawablyCard(document.getElementById("responseCard"), { seed: 141, roughness: 0.85 });
 drawablyDivider(document.getElementById("responseDivider"), { seed: 145 });
@@ -309,6 +312,12 @@ formatJsonBtn.addEventListener("click", () => {
     } catch {
         alert("Invalid JSON in request body.");
     }
+});
+
+// Expand / Collapse Response panel
+expandResBtn.addEventListener("click", () => {
+    const expanded = workspaceEl.classList.toggle("response-expanded");
+    expandResBtn.innerHTML = expanded ? "Collapse &#x2921;" : "Expand &#x2922;";
 });
 
 // Copy Response button
