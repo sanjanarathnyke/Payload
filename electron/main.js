@@ -1,3 +1,4 @@
+const path = require("path");
 const { app, BrowserWindow, shell } = require("electron");
 const { startServer } = require("../src/server");
 
@@ -14,6 +15,7 @@ async function createWindow() {
         minWidth: 960,
         minHeight: 640,
         title: "Payload — API Testing Studio",
+        icon: path.join(__dirname, "..", "build", "icon.ico"),
         autoHideMenuBar: true,
         backgroundColor: "#f3ede0",
         webPreferences: {
