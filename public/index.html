@@ -78,8 +78,8 @@
                             <input
                                 id="urlInput"
                                 type="text"
-                                placeholder="https://jsonplaceholder.typicode.com/posts"
-                                value="https://jsonplaceholder.typicode.com/todos/1"
+                                placeholder="https://api.example.com/users"
+                                autocomplete="off"
                                 required
                             />
                         </div>
@@ -108,7 +108,7 @@
                     <!-- Params Panel -->
                     <div id="tab-params" class="req-panel">
                         <div class="panel-head">
-                            <span class="hint">Query parameters appended to the URL (e.g. <code>?userId=1</code>)</span>
+                            <span class="hint">Query parameters appended to the URL</span>
                             <button id="addParamBtn" type="button" class="mini-btn">+ Add Param</button>
                         </div>
                         <table class="kv-table">
