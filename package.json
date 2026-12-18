@@ -1,18 +1,20 @@
 {
   "name": "payload",
   "version": "1.0.0",
-  "main": "index.js",
+  "main": "electron/main.js",
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1",
     "start": "node src/server.js",
     "dev": "nodemon src/server.js",
+    "desktop": "electron .",
+    "dist:win": "electron-builder --win nsis",
     "build:css": "tailwindcss -i ./src/styles/input.css -o ./public/css/output.css --minify",
     "watch:css": "tailwindcss -i ./src/styles/input.css -o ./public/css/output.css --watch"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "description": "",
+  "description": "Payload — API testing studio with a Drawably theme",
   "dependencies": {
     "axios": "^1.22.0",
     "cors": "^2.8.6",
@@ -22,7 +24,39 @@
   },
   "devDependencies": {
     "@tailwindcss/cli": "^4.3.5",
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0",
     "nodemon": "^3.1.14",
     "tailwindcss": "^4.3.5"
+  },
+  "build": {
+    "appId": "dev.payload.app",
+    "productName": "Payload",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "electron/**/*",
+      "src/**/*",
+      "public/**/*",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
   }
 }

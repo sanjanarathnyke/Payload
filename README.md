@@ -74,6 +74,24 @@ To rebuild CSS while you edit styles:
 npm run watch:css
 ```
 
+## Desktop app (Electron)
+
+Payload can run as a desktop app. Electron starts the Express server on a free local port and opens a window with the site.
+
+Run the desktop app without building an installer:
+
+```bash
+npm run desktop
+```
+
+Build a Windows installer (`.exe`):
+
+```bash
+npm run dist:win
+```
+
+The installer is written to the `dist/` folder.
+
 ## Environment
 
 The server reads `PORT` from `.env`. If it is not set, the default port is `5000`.
@@ -92,6 +110,8 @@ PORT=5000
 ## Project structure
 
 ```
+├── electron/
+│   └── main.js         # Electron main process
 ├── public/
 │   ├── css/            # Built CSS
 │   ├── image/          # README screenshot

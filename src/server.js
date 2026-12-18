@@ -30,7 +30,23 @@ app.get("/{*splat}", (req, res) => {
     res.sendFile(path.join(__dirname, "..", "public", "index.html"));
 });
 
-// Start server
-app.listen(PORT, () => {
-    console.log(`Payload server running at http://localhost:${PORT}`);
-});
+function startServer(port = PORT, host) {
+    return new Promise((resolve, reject) => {
+        const server = app.listen(port, host, () => {
+            const actualPort = server.address().port;
+            console.log(`Payload server running at http://localhost:${actualPort}`);
+            resolve({ server, port: actualPort });
+        });
+        server.on("error", reject);
+    });
+}
+
+// Start the server when this file is run directly.
+if (require.main === module) {
+    startServer().catch((error) => {
+        console.error("Failed to start Payload server:", error);
+        process.exit(1);
+    });
+}
+
+module.exports = { app, startServer };
