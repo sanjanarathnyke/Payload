@@ -47,6 +47,8 @@ Anyone can download and test Payload on Windows:
 - **Download:** [GitHub Releases](https://github.com/sanjanarathnyke/Payload/releases)
 - **Setup file:** `Payload\dist\Payload Setup 1.0.0.exe` (Windows x64)
 
+> **Note:** In the release **Assets**, download **`Payload Setup 1.0.0.exe`** only. The **Source code (zip)** and **Source code (tar.gz)** files are automatically added by GitHub and are not the installer.
+
 Then follow the [Windows installation](#windows-installation) steps below.
 
 ## Windows installation
