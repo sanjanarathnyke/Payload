@@ -46,8 +46,9 @@ Anyone can download and test Payload on Windows:
 
 - **Download:** [GitHub Releases](https://github.com/sanjanarathnyke/Payload/releases)
 - **Setup file:** `Payload\dist\Payload Setup 1.0.0.exe` (Windows x64)
+- **Release asset:** `Payload.Setup.1.0.0.exe` (same file, uploaded name)
 
-> **Note:** In the release **Assets**, download **`Payload Setup 1.0.0.exe`** only. The **Source code (zip)** and **Source code (tar.gz)** files are automatically added by GitHub and are not the installer.
+> **Note:** In the release **Assets**, download **`Payload.Setup.1.0.0.exe`** only. The **Source code (zip)** and **Source code (tar.gz)** files are automatically added by GitHub and are not the installer.
 
 Then follow the [Windows installation](#windows-installation) steps below.
 
@@ -57,7 +58,7 @@ The Windows installer is built with Electron Builder (NSIS) and installs **Paylo
 
 ### Step 1 — Run the installer
 
-Double-click the downloaded setup file (`Payload Setup 1.0.0.exe`) to start Setup, then accept the license and choose where to install.
+Double-click the downloaded setup file (`Payload.Setup.1.0.0.exe`) to start Setup, then accept the license and choose where to install.
 
 ### Step 2 — Choose installation options
 
